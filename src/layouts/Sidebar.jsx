@@ -326,6 +326,8 @@ const MENU_ITEMS = [
   { id: 'history', label: 'Print History', path: '/history', icon: HistoryIcon },
   { id: 'rejected', label: 'Rejected Codes', path: '/rejected', icon: CancelIcon },
   { id: 'template', label: 'Template', path: '/master/template', icon: TemplateIcon },
+  { id: 'generatecodes', label: 'Codes Generate', path: '/generatecodes', icon: TemplateIcon },
+
   // { id: 'plants', label: 'Plants', path: '/master/plants', icon: SettingsIcon },
   // { id: 'lines', label: 'Lines', path: '/master/lines', icon: SettingsIcon },
 
