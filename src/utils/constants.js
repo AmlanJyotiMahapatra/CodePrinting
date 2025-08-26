@@ -1,0 +1,1 @@
+export const BaseUrl = 'http://103.174.226.196:8080/QRPrintingAPI/'; 
