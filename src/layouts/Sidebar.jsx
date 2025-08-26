@@ -325,17 +325,20 @@ const MENU_ITEMS = [
   { id: 'printers', label: 'Printer Management', path: '/printers', icon: SettingsIcon },
   { id: 'history', label: 'Print History', path: '/history', icon: HistoryIcon },
   { id: 'rejected', label: 'Rejected Codes', path: '/rejected', icon: CancelIcon },
+  { id: 'template', label: 'Template', path: '/master/template', icon: TemplateIcon },
+  // { id: 'plants', label: 'Plants', path: '/master/plants', icon: SettingsIcon },
+  // { id: 'lines', label: 'Lines', path: '/master/lines', icon: SettingsIcon },
 
-  {
-    id: 'master',
-    label: 'Master',
-    icon: MasterIcon,
-    children: [
-      { id: 'template', label: 'Template', path: '/master/template', icon: TemplateIcon },
-      { id: 'plants', label: 'Plants', path: '/master/plants', icon: SettingsIcon },
-      { id: 'lines', label: 'Lines', path: '/master/lines', icon: SettingsIcon },
-    ],
-  },
+  // {
+  //   id: 'master',
+  //   label: 'Master',
+  //   icon: MasterIcon,
+  //   children: [
+  //     { id: 'template', label: 'Template', path: '/master/template', icon: TemplateIcon },
+  //     { id: 'plants', label: 'Plants', path: '/master/plants', icon: SettingsIcon },
+  //     { id: 'lines', label: 'Lines', path: '/master/lines', icon: SettingsIcon },
+  //   ],
+  // },
   {
     id: 'reports',
     label: 'Reports',

@@ -68,10 +68,24 @@ const PrintQRCodes = () => {
 
 
   const activePrinters = printers.filter(p => p.status === 'active');
+const handleInputChange = (field) => (event) => {
+  const value = event.target.value;
 
-  const handleInputChange = (field) => (event) => {
-    setFormData({ ...formData, [field]: event.target.value });
-  };
+  // Validate expiry date
+  if (field === "expiryDate" && formData.mfgDate && value) {
+    const mfg = new Date(formData.mfgDate);
+    const expiry = new Date(value);
+
+    if (expiry <= mfg) {
+      alert("Expiry Date must be greater than Manufacturing Date!");
+      event.target.value = formData.expiryDate || "";
+      return;    }
+  }
+
+  // Update state only if validation passes
+  setFormData({ ...formData, [field]: value });
+};
+
 
   const fetchProductionOrders = async () => {
     try {
@@ -286,6 +300,9 @@ const PrintQRCodes = () => {
                     onChange={handleInputChange('mfgDate')}
                     InputLabelProps={{ shrink: true }}
                     disabled={printing}
+                    inputProps={{
+        min: new Date().toISOString().split("T")[0] 
+      }}
                     sx={{
                       "& .MuiInputBase-root": { height: "56px" },
                       "& input": { padding: "16.5px 14px" }
@@ -306,7 +323,7 @@ const PrintQRCodes = () => {
                 </Box>
               </Grid>
 
-              <Grid item xs={12} md={6}>
+              {/* <Grid item xs={12} md={6}>
                 <Box sx={{ width: '100%' }}>
                   <TextField
                     fullWidth
@@ -316,7 +333,7 @@ const PrintQRCodes = () => {
                     disabled={printing}
                   />
                 </Box>
-              </Grid>
+              </Grid> */}
 
               <Grid item xs={12} md={6}>
                 <Box sx={{ width: '100%' }}>
