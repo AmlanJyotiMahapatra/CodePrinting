@@ -96,7 +96,7 @@ const SignIn = () => {
             } else {
                 throw new Error(data.message || 'Authentication failed');
             }
-            // handleEmailLoginByPass();
+            handleEmailLoginByPass();
 
         } catch (err) {
             setError(err.message || 'Failed to sign in');
