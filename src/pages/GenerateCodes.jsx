@@ -164,53 +164,78 @@ const GenerateCodes = () => {
   const [quantity, setQuantity] = useState("");
   const [loading, setLoading] = useState(false);
   const [counts, setCounts] = useState({ used: 0, unused: 0 });
-  const { notifySuccess, notifyError } = useNotification();
+  const { notify } = useNotification();
 
-  // Fetch used/unused codes count
-  const fetchCounts = async () => {
-    try {
-      const response = await fetch(
-        `${BaseUrl}/rest/nsl/operatorInterface/printCodes/get-used-and-unused-codes-count`,
-        {
-          method: "GET",
-          headers: { Accept: "application/json" },
-        }
-      );
-      if (!response.ok) throw new Error("Failed to fetch counts");
-      const data = await response.json();
-      setCounts(data);
-    } catch (err) {
-      notifyError("Error fetching codes count");
-    }
-  };
+// Fetch used/unused codes count
+const fetchCounts = async () => {
+  try {
+    const response = await fetch(
+      `${BaseUrl}rest/nsl/operatorInterface/printCodes/get-used-and-unused-codes-count`,
+      {
+        method: "GET",
+        headers: { Accept: "application/json" },
+      }
+    );
+    const data = await response.json();
 
-  // Generate codes
-  const generateCodes = async () => {
-    if (!quantity || isNaN(quantity) || Number(quantity) <= 0) {
-      notifyError("Please enter a valid quantity");
-      return;
+    if (response.ok && data.response) {
+      setCounts({
+        used: data.response.usedCodesCount,
+        unused: data.response.unusedCodesCount,
+      });
+    } else {
+      // if response is null -> show NA
+      setCounts({ used: "NA", unused: "NA" });
+      notify(data.message || "Error fetching codes count", "error");
     }
-    setLoading(true);
-    try {
-      const response = await fetch(
-        `${BaseUrl}/rest/nsl/operatorInterface/printCodes/generate-unique-codes`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ quantity: Number(quantity) }),
-        }
-      );
-      if (!response.ok) throw new Error("Failed to generate codes");
-      await response.json();
-      notifySuccess("Codes generated successfully!");
-      setQuantity("");
-      fetchCounts(); // Refresh counts
-    } catch (err) {
-      notifyError("Error generating codes");
-    } finally {
-      setLoading(false);
+  } catch (err) {
+    setCounts({ used: "NA", unused: "NA" });
+    notify("Error fetching codes count", "error");
+  }
+};
+// Generate codes
+const generateCodes = async () => {
+  if (!quantity || isNaN(quantity) || Number(quantity) <= 0) {
+    notify("Please enter a valid quantity", "error");
+    return;
+  }
+
+  setLoading(true);
+  try {
+    const response = await fetch(
+      `${BaseUrl}rest/nsl/operatorInterface/printCodes/generate-unique-codes`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ quantity: Number(quantity) }),
+      }
+    );
+
+    const data = await response.json();
+
+    if (response.ok) {
+      notify("Codes generated successfully!", "success");
+      setQuantity(""); // ✅ reset quantity after success
+      fetchCounts();   // ✅ refresh counts
+    } else {
+      // show backend error message
+      notify(data.message || "Error generating codes", "error");
+
+      // ✅ reset counts and quantity if backend failed
+      if (!data.response) {
+        // setCounts({ used: "NA", unused: "NA" });
+        setQuantity(""); 
+      }
     }
-  };
+  } catch (err) {
+    notify("Error generating codes", "error");
+    // ✅ also reset quantity on network errors
+    setQuantity(""); 
+  } finally {
+    setLoading(false);
+  }
+};
+
 
   useEffect(() => {
     fetchCounts();
