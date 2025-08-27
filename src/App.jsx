@@ -10,6 +10,7 @@ import SignIn from './pages/SignIn';
 import ProtectedRoute from './routes/ProtectedRoute';
 import CSVUpload from './pages/CSVUpload';
 import Template from './pages/template';
+import GenerateCodes from './pages/GenerateCodes';
 
 function App() {
   return (
@@ -25,8 +26,8 @@ function App() {
           <Route path="printers" element={<PrinterManagement />} />
           <Route path="history" element={<PrintHistory />} />
           <Route path="rejected" element={<RejectedCodes />} />
+          <Route path="generateCodes" element={<GenerateCodes />} />
           <Route path="/master/template" element={<Template />} />
-
         </Route>
       </Route>
 
