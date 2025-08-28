@@ -11,6 +11,7 @@ import ProtectedRoute from './routes/ProtectedRoute';
 import CSVUpload from './pages/CSVUpload';
 import Template from './pages/template';
 import GenerateCodes from './pages/GenerateCodes';
+import GenerateCSV from './pages/GenerateCSV';
 
 function App() {
   return (
@@ -28,6 +29,8 @@ function App() {
           <Route path="rejected" element={<RejectedCodes />} />
           <Route path="generateCodes" element={<GenerateCodes />} />
           <Route path="/master/template" element={<Template />} />
+          <Route path="generateCSV" element={<GenerateCSV />} />
+
         </Route>
       </Route>
 

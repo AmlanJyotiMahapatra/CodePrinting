@@ -324,9 +324,10 @@ const MENU_ITEMS = [
   { id: 'upload', label: 'CSV Upload', path: '/upload', icon: UploadIcon },
   { id: 'printers', label: 'Printer Management', path: '/printers', icon: SettingsIcon },
   { id: 'history', label: 'Print History', path: '/history', icon: HistoryIcon },
-  { id: 'rejected', label: 'Rejected Codes', path: '/rejected', icon: CancelIcon },
+  // { id: 'rejected', label: 'Rejected Codes', path: '/rejected', icon: CancelIcon },
   { id: 'template', label: 'Template', path: '/master/template', icon: TemplateIcon },
-  { id: 'generatecodes', label: 'Codes Generate', path: '/generatecodes', icon: TemplateIcon },
+  { id: 'generatecodes', label: 'Generate Codes', path: '/generatecodes', icon: TemplateIcon },
+  { id: 'generatecsv', label: 'Generate CSV', path: '/generatecsv', icon: TemplateIcon },
 
   // { id: 'plants', label: 'Plants', path: '/master/plants', icon: SettingsIcon },
   // { id: 'lines', label: 'Lines', path: '/master/lines', icon: SettingsIcon },

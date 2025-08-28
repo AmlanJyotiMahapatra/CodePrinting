@@ -139,7 +139,7 @@ const SignIn = () => {
         <Box
             sx={{
                 minHeight: '100vh',
-                bgcolor: 'background.default',
+                bgcolor: '#2388cfff',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -162,7 +162,7 @@ const SignIn = () => {
                         variant="fullWidth"
                     >
                         <Tab icon={<AccountCircle />} iconPosition="start" label="User" value="email" />
-                        <Tab icon={<PhoneIcon />} iconPosition="start" label="Mobile" value="mobile" />
+                        {/* <Tab icon={<PhoneIcon />} iconPosition="start" label="Mobile" value="mobile" /> */}
                     </Tabs>
 
                     {!!error && (

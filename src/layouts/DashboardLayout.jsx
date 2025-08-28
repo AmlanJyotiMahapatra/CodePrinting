@@ -19,6 +19,7 @@ import Sidebar from './Sidebar';
 import Notification from '../components/common/Notification';
 import StatusChip from '../components/common/StatusChip';
 import useAuth from '../store/auth';
+import Footer from '../components/common/footer';
 // import { Menu as MenuIcon, Person as PersonIcon, Logout as LogoutIcon } from '@mui/icons-material';
 
 
@@ -108,7 +109,7 @@ const DashboardLayout = () => {
 
       <Box
         component="nav"
-        sx={{ width: { lg: DRAWER_WIDTH }, flexShrink: { lg: 0 } }}
+        sx={{ width: { lg: DRAWER_WIDTH }, flexShrink: { lg: 0 }}}
         aria-label="navigation menu"
       >
         {isMobile ? (
@@ -126,15 +127,21 @@ const DashboardLayout = () => {
         component="main"
         sx={{
           flexGrow: 1,
-          p: 3,
+          px: 0,   // 4px padding left/right (you can even use px: 0 for no gap)
+          py: 3,
           width: { lg: `calc(100% - ${DRAWER_WIDTH}px)` },
+          // backgroundColor: "#175bc1ff",
         }}
       >
         <Toolbar />
-        <Outlet />
+        <Box sx={{ flexGrow: 1, p: 2 }}>
+          <Outlet />
+        </Box>
       </Box>
 
+      <Footer />
       <Notification />
+
     </Box>
   );
 };

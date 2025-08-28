@@ -1,8 +1,14 @@
 #root {
-  max-width: 1280px;
-  margin: 0 auto;
+  /* max-width: 1280px;
+  margin: 0 auto; */
   padding: 0;
   text-align: left;
+  height: 100%;
+  width: 100%;
+}
+
+body {
+  background-color: #e3f2fd; /* 👈 full page background */
 }
 
 * {

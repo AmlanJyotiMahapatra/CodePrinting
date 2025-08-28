@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Typography,
   Card,
@@ -42,17 +42,60 @@ const PrintQRCodes = () => {
   const [searchQuery, setSearchQuery] = useState("");
 
 
-  const [formData, setFormData] = useState({
+  const initialFormData = {
     product: '',
     batch: '',
     printer: '',
     quantity: 1,
-  });
+    productionOrder: '',
+    variety: '',
+    lotNo: '',
+    indentNumber: '',
+    crop: '',
+    packSize: '',
+    mfgDate: '',
+    expiryDate: '',
+    mrp: '',
+    unitPrice: '',
+    companyName: '',
+    template: '',
+    sachets: ''
+  };
+
+  const [formData, setFormData] = useState(initialFormData);
+
+
   const [productionOrders, setProductionOrders] = useState([]);
+  const [currentVarieties, setCurrentVarieties] = useState([]);
+  const [currentLotNos, setCurrentLotNos] = useState([]);
+
+  const fetchPrintedJobs = async () => {
+    try {
+      const res = await fetch(
+        `${BaseUrl}rest/nsl/operatorInterface/printCodes/get-all-printed-jobs`,
+        {
+          method: "GET",
+          headers: { "Content-Type": "application/json" },
+        }
+      );
+
+      const data = await res.json();
+
+      if (data?.statusCode === 200) {
+        setPrintJobs(data.response);
+      } else {
+        console.warn("Unexpected response:", data);
+        setPrintJobs([]);
+      }
+    } catch (error) {
+      console.error("Error fetching printed jobs:", error);
+      setPrintJobs([]);
+    }
+  };
 
   useEffect(() => {
     // Preload with mock data on mount
-    setPrintJobs(mockPrintJobs);
+    fetchPrintedJobs();
   }, []);
 
   const [page, setPage] = useState(0);
@@ -68,23 +111,47 @@ const PrintQRCodes = () => {
 
 
   const activePrinters = printers.filter(p => p.status === 'active');
-const handleInputChange = (field) => (event) => {
-  const value = event.target.value;
+  const handleInputChange = (field) => (event) => {
+    const value = event.target.value;
 
-  // Validate expiry date
-  if (field === "expiryDate" && formData.mfgDate && value) {
-    const mfg = new Date(formData.mfgDate);
-    const expiry = new Date(value);
+    if (field === "productionOrder") {
+      const selectedOrder = productionOrders.find(order => order.productionOrderNo === value);
 
-    if (expiry <= mfg) {
-      alert("Expiry Date must be greater than Manufacturing Date!");
-      event.target.value = formData.expiryDate || "";
-      return;    }
-  }
+      // Extract varieties and lotNos from the array of objects
+      const varietyList = selectedOrder?.varieties?.map(v => v.variety) || [];
+      const lotNoList = selectedOrder?.varieties?.map(v => v.lotNo) || [];
 
-  // Update state only if validation passes
-  setFormData({ ...formData, [field]: value });
-};
+      const autoVariety = varietyList.length === 1 ? varietyList[0] : '';
+      const autoLotNo = lotNoList.length === 1 ? lotNoList[0] : '';
+
+      setCurrentVarieties(varietyList);
+      setCurrentLotNos(lotNoList);
+
+      setFormData({
+        ...formData,
+        productionOrder: value,
+        variety: autoVariety,
+        lotNo: autoLotNo
+      });
+
+      return;
+    }
+
+    // Validate expiry date
+    if (field === "expiryDate" && formData.mfgDate && value) {
+      const mfg = new Date(formData.mfgDate);
+      const expiry = new Date(value);
+
+      if (expiry <= mfg) {
+        alert("Expiry Date must be greater than Manufacturing Date!");
+        event.target.value = formData.expiryDate || "";
+        return;
+      }
+    }
+
+    // Update state only if validation passes
+    setFormData({ ...formData, [field]: value });
+  };
 
 
   const fetchProductionOrders = async () => {
@@ -100,8 +167,8 @@ const handleInputChange = (field) => (event) => {
       const data = await response.json();
 
       if (data.statusCode === 200) {
-        const orderNumbers = data.response.map(order => order.productionOrderNo);
-        setProductionOrders(orderNumbers);
+        // const orderNumbers = data.response.map(order => order.productionOrderNo);
+        setProductionOrders(data.response);
       } else {
         console.warn('Unexpected response message:', data.message);
         setProductionOrders([]);
@@ -119,71 +186,55 @@ const handleInputChange = (field) => (event) => {
   // Add to state
   const [currentCount, setCurrentCount] = useState(0);
   const [totalCount, setTotalCount] = useState(0);
-
-  // Example: simulate progress
-  useEffect(() => {
-    let interval;
-    if (printing && totalCount > 0) {
-      interval = setInterval(() => {
-        setCurrentCount(prev => {
-          if (prev < totalCount) return prev + 1;
-          clearInterval(interval);
-          return prev;
-        });
-      }, 500); // update every 500ms (demo)
-    }
-    return () => clearInterval(interval);
-  }, [printing, totalCount]);
+  const pollIntervalRef = useRef(null);
 
   const handlePrint = async () => {
     setPrinting(true);
     setProgressOpen(true);
     setCurrentCount(0);
-    setTotalCount(parseInt(formData.quantity) || 0); // ✅ use requested qty as total
+    setTotalCount(parseInt(formData.sachets) || 0);
 
     try {
       const printerDetails = activePrinters.find(pr => pr.id === formData.printer);
 
       const payload = {
         printJobId: 0,
-        productName: formData.product,
         productionOrderNo: formData.productionOrder,
         printerIp: printerDetails?.ipAddress || "",
-        lotNo: formData.lotNo || "", // Add if available
-        variety: formData.variety || "", // Add if available
-        crop: formData.crop || "", // Add if available
+        lotNo: formData.lotNo || "",
+        variety: formData.variety || "",
         packSize: formData.packSize,
-        packUnit: "kg", // Assuming fixed
+        packUnit: "kg",
         manufactureDate: formData.mfgDate,
         expiryDate: formData.expiryDate,
-        mrp: parseFloat(formData.mrp),
-        unitPrice: parseFloat(formData.unitPrice),
-        batchNumber: formData.batch,
-        companyCode: formData.companyName,
-        templateName: formData.template,
+        mrp: parseFloat(formData.mrp).toFixed(1),
+        unitPrice: parseFloat(formData.unitPrice).toFixed(1),
+        batchNumber: formData.batch || "BATCH-2025-001",
+        templateName: formData.template || "Template-A",
         qtySatchesToPrint: parseInt(formData.sachets),
         useShortUrl: "YES"
       };
 
-      const response = await fetch(`${BaseUrl}rest/nsl/operatorInterface/printCodes/savePrintCodeDetails`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'userId': '1'
-        },
-        body: JSON.stringify(payload)
-      });
+      const response = await fetch(
+        `${BaseUrl}rest/nsl/operatorInterface/printCodes/save-print-code-details`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'userId': '1' },
+          body: JSON.stringify(payload)
+        }
+      );
 
-      if (!response.ok) {
-        throw new Error(`Server responded with ${response.status}`);
-      }
+      if (!response.ok) throw new Error(`Server responded with ${response.status}`);
 
       const result = await response.json();
-      console.log("Print job saved:", result);
+      const parsedResponse = JSON.parse(result.response); // {"id":13,"printedCount":0}
 
-      // Optionally trigger actual print logic here
-      // window.print() or react-to-print
+      if (!parsedResponse?.id) throw new Error("No job ID returned from API");
 
+      const printJobId = parsedResponse.id;
+
+      // ✅ Start polling
+      startPolling(printJobId, parseInt(formData.sachets));
     } catch (error) {
       console.error("Error saving print job:", error);
       alert("Failed to save print job. Please try again.");
@@ -192,15 +243,66 @@ const handleInputChange = (field) => (event) => {
     }
   };
 
+  const startPolling = (id, targetTotal) => {
+    if (pollIntervalRef.current) clearInterval(pollIntervalRef.current);
+
+    pollIntervalRef.current = setInterval(async () => {
+      try {
+        const statusResponse = await fetch(
+          `${BaseUrl}rest/nsl/operatorInterface/printCodes/view-print-code-status`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id }),
+          }
+        );
+
+        const statusData = await statusResponse.json();
+
+        // ✅ API returns {statusCode, message, response: 2}
+        const currentCodeCount = Number(statusData?.response) || 0;
+
+        setCurrentCount(currentCodeCount);
+
+        // ✅ Stop when done
+        if (currentCodeCount >= targetTotal) {
+          clearInterval(pollIntervalRef.current);
+          pollIntervalRef.current = null;
+
+          setPrinting(false);
+          setProgressOpen(false);
+          notify(`Codes generation complete. Total: ${currentCodeCount}`);
+        }
+      } catch (error) {
+        console.error("Polling error:", error);
+        clearInterval(pollIntervalRef.current);
+        pollIntervalRef.current = null;
+        setPrinting(false);
+        setProgressOpen(false);
+      }
+    }, 1000); // poll every second
+  };
+
+  // ✅ Cleanup when component unmounts
+  useEffect(() => {
+    return () => {
+      if (pollIntervalRef.current) {
+        clearInterval(pollIntervalRef.current);
+        pollIntervalRef.current = null;
+      }
+    };
+  }, []);
 
 
+
+  // Then just:
   const handleClear = () => {
-    setFormData({ product: '', batch: '', printer: '', quantity: 1 });
+    setFormData(initialFormData);
   };
 
   // ✅ Pause/Stop just close the modal
   const handlePause = () => {
-    setProgressOpen(false);
+    setProgressOpen(true);
     setPrinting(false);
   };
   // const handleStop = () => {
@@ -208,15 +310,88 @@ const handleInputChange = (field) => (event) => {
   //   setPrinting(false);
   // };
 
-  const handleStop = (jobId) => {
+  const handleStop = async (jobId) => {
     console.log(`Stopped job ${jobId}`);
-    // later: call API to stop job
-    // Optionally update state:
-    setPrintJobs((prev) =>
-      prev.map((j) =>
-        j.id === jobId ? { ...j, status: "Stopped" } : j
-      )
-    );
+    setProgressOpen(false);
+
+    try {
+      const response = await fetch(`${BaseUrl}rest/nsl/operatorInterface/printCodes/stop-printing`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ id: jobId }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`Failed to stop job ${jobId}`);
+      }
+
+      // Optionally handle response data
+      const result = await response.json();
+      console.log('API response:', result);
+
+      // Update state
+      setPrintJobs((prev) =>
+        prev.map((j) =>
+          j.id === jobId ? { ...j, status: 'Stopped' } : j
+        )
+      );
+    } catch (error) {
+      console.error('Error stopping job:', error);
+      // Optionally show error to user
+    }
+  };
+
+  const [templates, setTemplates] = useState([]);
+
+  const fetchTemplates = async () => {
+    try {
+      const response = await fetch(
+        `${BaseUrl}rest/nsl/operatorInterface/printers/templates/view-all-templates`,
+        {
+          method: "GET",
+          headers: {
+            Accept: "application/json",
+          },
+        }
+      );
+
+      const data = await response.json();
+
+      if (data.statusCode === 200 && Array.isArray(data.response)) {
+        const templateNames = data.response.map((t) => t.templateName);
+        setTemplates(templateNames);
+      } else {
+        console.error("Failed to fetch templates: Invalid response");
+      }
+    } catch (error) {
+      console.error("Failed to fetch templates:", error);
+    }
+  };
+
+  // Call this in useEffect
+  useEffect(() => {
+    fetchTemplates();
+  }, []);
+
+  const handleReprint = (jobId) => {
+    debugger;
+    const selectedJob = printJobs.find((j) => j.printJobId === jobId);
+    console.log("selectedJob : " + JSON.stringify(selectedJob));
+    if (selectedJob) {
+      setFormData({
+        productionOrder: selectedJob.productionOrderNumber || "",
+        variety: selectedJob.variety || "",
+        lotNo: selectedJob.lotNo || "",
+        batch: selectedJob.batchNumber || "",
+        mfgDate: selectedJob.manufactureDate || "",
+        expiryDate: selectedJob.expiryDate || "",
+        sachets: selectedJob.printedCount || "",
+        template: "Template-A", // default, API does not return template
+        ...formData, // keep other existing fields
+      });
+    }
   };
 
   return (
@@ -231,8 +406,8 @@ const handleInputChange = (field) => (event) => {
             Print Configuration
           </Typography>
 
-          <Container maxWidth="lg">
-            <Grid container spacing={3} alignItems="stretch">
+          <Container maxWidth="xl">
+            <Grid container spacing={2} alignItems="stretch">
               <Grid item xs={12} md={6}>
                 <Box sx={{ width: '100%' }}>
                   <TextField
@@ -252,11 +427,14 @@ const handleInputChange = (field) => (event) => {
                           selected
                         ),
                     }}
+                    sx={{
+                      minWidth: 220, // <-- Ensures select stays wide and doesn't shrink
+                    }}
                   >
                     <MenuItem value="">Select Production Order</MenuItem>
-                    {productionOrders.map((orderNo, index) => (
-                      <MenuItem key={index} value={orderNo}>
-                        {orderNo}
+                    {productionOrders.map((order) => (
+                      <MenuItem key={order.productionOrderNo} value={order.productionOrderNo}>
+                        {order.productionOrderNo}
                       </MenuItem>
                     ))}
                   </TextField>
@@ -268,10 +446,39 @@ const handleInputChange = (field) => (event) => {
                 <Box sx={{ width: '100%' }}>
                   <TextField
                     fullWidth
-                    label="Product Name"
-                    value={formData.product}
-                    onChange={handleInputChange('product')}
-                    required
+                    label="Variety"
+                    value={formData.variety || ""}
+                    InputProps={{
+                      readOnly: true,       // <-- users cannot edit, but can copy
+                    }}
+                    // Or, if you want gray-out:
+                    // disabled={true}
+                    variant="outlined"
+                  />
+                </Box>
+              </Grid>
+
+              <Grid item xs={12} md={6}>
+                <Box sx={{ width: '100%' }}>
+                  <TextField
+                    fullWidth
+                    label="Lot No"
+                    value={formData.lotNo || ''}
+                    InputProps={{
+                      readOnly: true, // user cannot edit text, but can select or copy it
+                    }}
+                    variant="outlined"
+                  />
+                </Box>
+              </Grid>
+
+              <Grid item xs={12} md={6}>
+                <Box sx={{ width: '100%' }}>
+                  <TextField
+                    fullWidth
+                    label="Indent Number"
+                    value={formData.indentNumber}
+                    onChange={handleInputChange('indentNumber')}
                     disabled={printing}
                   />
                 </Box>
@@ -284,29 +491,7 @@ const handleInputChange = (field) => (event) => {
                     label="Batch Number"
                     value={formData.batch}
                     onChange={handleInputChange('batch')}
-                    required
                     disabled={printing}
-                  />
-                </Box>
-              </Grid>
-
-              <Grid item xs={12} md={6}>
-                <Box sx={{ width: '100%' }}>
-                  <TextField
-                    fullWidth
-                    label="MFG Date"
-                    type="date"
-                    value={formData.mfgDate}
-                    onChange={handleInputChange('mfgDate')}
-                    InputLabelProps={{ shrink: true }}
-                    disabled={printing}
-                    inputProps={{
-        min: new Date().toISOString().split("T")[0] 
-      }}
-                    sx={{
-                      "& .MuiInputBase-root": { height: "56px" },
-                      "& input": { padding: "16.5px 14px" }
-                    }}
                   />
                 </Box>
               </Grid>
@@ -323,18 +508,6 @@ const handleInputChange = (field) => (event) => {
                 </Box>
               </Grid>
 
-              {/* <Grid item xs={12} md={6}>
-                <Box sx={{ width: '100%' }}>
-                  <TextField
-                    fullWidth
-                    label="GTIN No"
-                    value={formData.gtin}
-                    onChange={handleInputChange('gtin')}
-                    disabled={printing}
-                  />
-                </Box>
-              </Grid> */}
-
               <Grid item xs={12} md={6}>
                 <Box sx={{ width: '100%' }}>
                   <TextField
@@ -344,20 +517,6 @@ const handleInputChange = (field) => (event) => {
                     value={formData.mrp}
                     onChange={handleInputChange('mrp')}
                     inputProps={{ min: 0 }}
-                    disabled={printing}
-                  />
-                </Box>
-              </Grid>
-
-              <Grid item xs={12} md={6}>
-                <Box sx={{ width: '100%' }}>
-                  <TextField
-                    fullWidth
-                    label="Expiry Date"
-                    type="date"
-                    value={formData.expiryDate}
-                    onChange={handleInputChange('expiryDate')}
-                    InputLabelProps={{ shrink: true }}
                     disabled={printing}
                   />
                 </Box>
@@ -381,31 +540,36 @@ const handleInputChange = (field) => (event) => {
                 <Box sx={{ width: '100%' }}>
                   <TextField
                     fullWidth
-                    label="No of Sachets to be Printed"
-                    type="number"
-                    value={formData.sachets}
-                    onChange={handleInputChange('sachets')}
-                    inputProps={{ min: 1 }}
+                    label="MFG Date"
+                    type="date"
+                    value={formData.mfgDate}
+                    onChange={handleInputChange('mfgDate')}
+                    InputLabelProps={{ shrink: true }}
                     disabled={printing}
+                    inputProps={{
+                      min: new Date().toISOString().split("T")[0]
+                    }}
+                    sx={{
+                      "& .MuiInputBase-root": { height: "56px" },
+                      "& input": { padding: "16.5px 14px" }
+                    }}
                   />
                 </Box>
               </Grid>
 
-              <Grid item xs={12} md={12}>
+              <Grid item xs={12} md={6}>
                 <Box sx={{ width: '100%' }}>
                   <TextField
                     fullWidth
-                    label="Company Name"
-                    value={formData.companyName}
-                    onChange={handleInputChange('companyName')}
+                    label="Expiry Date"
+                    type="date"
+                    value={formData.expiryDate}
+                    onChange={handleInputChange('expiryDate')}
+                    InputLabelProps={{ shrink: true }}
                     disabled={printing}
                   />
                 </Box>
               </Grid>
-
-
-
-
 
               <Grid item xs={12} md={6}>
                 <Box sx={{ width: '100%' }}>
@@ -414,24 +578,43 @@ const handleInputChange = (field) => (event) => {
                     select
                     label="Template"
                     value={formData.template}
-                    onChange={handleInputChange('template')}
+                    onChange={handleInputChange("template")}
                     disabled={printing}
                     InputLabelProps={{ shrink: true }}
                     SelectProps={{
                       displayEmpty: true,
                       renderValue: (selected) =>
                         !selected ? (
-                          <span style={{ color: '#9e9e9e' }}>Select Template</span>
+                          <span style={{ color: "#9e9e9e" }}>Select Template</span>
                         ) : (
                           selected
                         ),
                     }}
                   >
-                    <MenuItem value="">Select Template</MenuItem>
-                    <MenuItem value="Template-A">Template-A</MenuItem>
-                    <MenuItem value="Template-B">Template-B</MenuItem>
-                    <MenuItem value="Template-C">Template-C</MenuItem>
+                    <MenuItem value="">
+                      <span style={{ color: "#9e9e9e" }}>Select Template</span>
+                    </MenuItem>
+
+                    {templates.map((template, index) => (
+                      <MenuItem key={index} value={template}>
+                        {template}
+                      </MenuItem>
+                    ))}
                   </TextField>
+                </Box>
+              </Grid>
+
+              <Grid item xs={12} md={6}>
+                <Box sx={{ width: '100%' }}>
+                  <TextField
+                    fullWidth
+                    label="No of Sachets"
+                    type="number"
+                    value={formData.sachets}
+                    onChange={handleInputChange('sachets')}
+                    inputProps={{ min: 1 }}
+                    disabled={printing}
+                  />
                 </Box>
               </Grid>
 
@@ -454,7 +637,7 @@ const handleInputChange = (field) => (event) => {
                           return <span style={{ color: '#9e9e9e' }}>Select a printer</span>;
                         }
                         const p = activePrinters.find(pr => pr.id === selected);
-                        return p ? `${p.name} - ${p.ipAddress}` : '';
+                        return p ? `${p.ipAddress}` : '';
                       },
                     }}
                   >
@@ -463,38 +646,31 @@ const handleInputChange = (field) => (event) => {
                     </MenuItem>
                     {activePrinters.map((printer) => (
                       <MenuItem key={printer.id} value={printer.id}>
-                        {printer.name} - {printer.ipAddress}
+                        {printer.ipAddress}
                       </MenuItem>
                     ))}
                   </TextField>
                 </Box>
               </Grid>
 
-              <Grid item xs={12} md={6}>
-                <Box sx={{ width: '100%' }}>
-                  <TextField
-                    fullWidth
-                    type="number"
-                    label="Quantity"
-                    value={formData.quantity}
-                    onChange={handleInputChange('quantity')}
-                    inputProps={{ min: 1, max: 1000 }}
-                    disabled={printing}
-                  />
-                </Box>
-              </Grid>
             </Grid>
           </Container>
 
-
-          <Box sx={{ mt: 3, display: 'flex', gap: 2 }}>
+          <Box
+            sx={{
+              mt: 3,
+              display: 'flex',
+              gap: 2,
+              justifyContent: 'center', // <-- This centers the buttons horizontally
+            }}
+          >
             <Button
               variant="contained"
               startIcon={<PrintIcon />}
               onClick={handlePrint}
-              disabled={printing || activePrinters.length === 0}
+              disabled={printing || !formData.printer}
             >
-              {printing ? 'Printing...' : 'Print QR Codes'}
+              {printing ? 'Printing...' : 'Print'}
             </Button>
             <Button
               variant="outlined"
@@ -506,7 +682,7 @@ const handleInputChange = (field) => (event) => {
             </Button>
           </Box>
 
-          {printing && (
+          {/* {printing && (
             <Box sx={{ mt: 3 }}>
               <LinearProgress />
               <Typography
@@ -518,7 +694,7 @@ const handleInputChange = (field) => (event) => {
                 Generating and printing QR codes...
               </Typography>
             </Box>
-          )}
+          )} */}
         </CardContent>
       </Card>
       <Card sx={{ mt: 3 }}>
@@ -549,61 +725,46 @@ const handleInputChange = (field) => (event) => {
             <Table size="small">
               <TableHead>
                 <TableRow>
-                  <TableCell>UID</TableCell>
-                  <TableCell>Product</TableCell>
+                  <TableCell>PO</TableCell>
+                  <TableCell>Variety</TableCell>
                   <TableCell>Batch</TableCell>
-                  <TableCell>Printer</TableCell>
-                  <TableCell>Status</TableCell>
-                  <TableCell>Timestamp</TableCell>
+                  <TableCell>LOT No</TableCell>
+                  <TableCell>Printed Count</TableCell>
+                  <TableCell>No of Prints Given</TableCell>
+                  <TableCell>Used Count</TableCell>
+                  <TableCell>MFG Date</TableCell>
+                  <TableCell>Expiry Date</TableCell>
                   <TableCell>Actions</TableCell>
                 </TableRow>
               </TableHead>
+
               <TableBody>
                 {printJobs.length > 0 ? (
                   printJobs
-                    .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage) // ✅ pagination slice
+                    .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)   // ✅ pagination
                     .map((job) => (
-                      <TableRow key={job.id}>
-                        <TableCell>{job.uid}</TableCell>
-                        <TableCell>{job.product}</TableCell>
-                        <TableCell>{job.batch}</TableCell>
-                        <TableCell>{job.printer}</TableCell>
+                      <TableRow key={job.printJobId}>
+                        <TableCell>{job.productionOrderNumber}</TableCell>
+                        <TableCell>{job.variety}</TableCell>
+                        <TableCell>{job.batchNumber}</TableCell>
+                        <TableCell>{job.lotNo}</TableCell>
+                        <TableCell>{job.printedCount}</TableCell>
+                        <TableCell>{job.noOfPrintsGiven}</TableCell>
+                        <TableCell>{job.usedCount}</TableCell>
+                        <TableCell>{job.manufactureDate}</TableCell>
+                        <TableCell>{job.expiryDate}</TableCell>
                         <TableCell>
-                          <Typography
-                            variant="body2"
-                            sx={{
-                              color:
-                                job.status === "Printed"
-                                  ? "green"
-                                  : job.status === "Failed"
-                                    ? "red"
-                                    : "orange",
-                              fontWeight: "bold",
-                            }}
-
-                          >
-                            {job.status}
-                          </Typography>
-                        </TableCell>
-                        <TableCell>{job.timestamp}</TableCell>
-                        <TableCell>
-                          <Tooltip title="Resume">
-                            <IconButton color="primary" onClick={() => handleResume(job.id)}>
-                              <PlayArrow />
-                            </IconButton>
-                          </Tooltip>
-                          <Tooltip title="Stop">
-                            <IconButton color="error" onClick={() => handleStop(job.id)}>
-                              <Stop />
+                          <Tooltip title="Reprint">
+                            <IconButton color="primary" onClick={() => handleReprint(job.printJobId)}>
+                              <PrintIcon />
                             </IconButton>
                           </Tooltip>
                         </TableCell>
-
                       </TableRow>
                     ))
                 ) : (
                   <TableRow>
-                    <TableCell colSpan={6} align="center">
+                    <TableCell colSpan={10} align="center">
                       No print jobs yet
                     </TableCell>
                   </TableRow>
@@ -654,8 +815,9 @@ const handleInputChange = (field) => (event) => {
           )}
         </DialogContent>
         <DialogActions>
-          <Button onClick={handlePause} variant="outlined">Pause</Button>
-          <Button onClick={handleStop} color="error" variant="contained">Stop</Button>
+          {/* <Button onClick={handlePause} variant="outlined">Pause</Button>
+          <Button onClick={handleStop} color="error" variant="contained">Continue</Button> */}
+          <Button onClick={handleStop} color="error" variant="contained">Cancel</Button>
         </DialogActions>
       </Dialog>
 
