@@ -71,7 +71,15 @@ const GenerateCSV = () => {
             const data = await response.json();
             if (response.ok) {
                 console.log("PO Based Report:", data); // You can replace this with state update or table rendering
-                notify("PO-based report fetched successfully!", "success");
+                notify(data.message, "success");
+
+            const link = document.createElement("a");
+            link.href = data.response;
+            link.setAttribute("download", ""); // empty → browser uses original filename
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
             } else {
                 notify(data.message || "Error fetching report", "error");
             }
