@@ -59,7 +59,7 @@ const GenerateCSV = () => {
         setLoading(true);
         try {
             const response = await fetch(
-                `${BaseUrl}rest/nsl/operatorInterface/excel/get-po-based-report?po=${selectedOrder}&requestType=GRID`,
+                `${BaseUrl}rest/nsl/operatorInterface/excel/get-po-based-report?po=${selectedOrder}&requestType=CSV`,
                 {
                     method: "GET",
                     headers: {
@@ -115,7 +115,7 @@ const GenerateCSV = () => {
                         <Button
                             variant="contained"
                             color="primary"
-                            onClick={generateCodes}
+                            onClick={getPOBasedReport}
                             disabled={loading || !selectedOrder}
                         >
                             {loading ? <CircularProgress size={24} /> : "Generate"}
