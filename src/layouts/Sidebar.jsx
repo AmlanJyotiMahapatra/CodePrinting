@@ -314,20 +314,21 @@ import {
   Assessment as ReportIcon,
 } from '@mui/icons-material';
 import { UploadFile as UploadIcon } from '@mui/icons-material';
+import nslDashboardLogo from "../components/icons/nslDashboardLogo.jpg";
 
 const DRAWER_WIDTH = 240;
 
 // 🔹 Menu definition (easy to extend)
 const MENU_ITEMS = [
   { id: 'dashboard', label: 'Dashboard', path: '/dashboard', icon: DashboardIcon },
-  { id: 'print', label: 'Print QR Codes', path: '/print', icon: PrintIcon },
-  { id: 'upload', label: 'CSV Upload', path: '/upload', icon: UploadIcon },
-  { id: 'printers', label: 'Printer Management', path: '/printers', icon: SettingsIcon },
+  { id: 'print', label: 'Print', path: '/print', icon: PrintIcon },
+  { id: 'upload', label: 'Upload PO', path: '/upload', icon: UploadIcon },
+  { id: 'printers', label: 'Printer Configuration', path: '/printers', icon: SettingsIcon },
   { id: 'history', label: 'Print History', path: '/history', icon: HistoryIcon },
   // { id: 'rejected', label: 'Rejected Codes', path: '/rejected', icon: CancelIcon },
-  { id: 'template', label: 'Template', path: '/master/template', icon: TemplateIcon },
+  { id: 'template', label: 'Templates', path: '/master/template', icon: TemplateIcon },
   { id: 'generatecodes', label: 'Generate Codes', path: '/generatecodes', icon: TemplateIcon },
-  { id: 'generatecsv', label: 'Generate CSV', path: '/generatecsv', icon: TemplateIcon },
+  { id: 'generatecsv', label: 'Sync To SAP', path: '/generatecsv', icon: TemplateIcon },
 
   // { id: 'plants', label: 'Plants', path: '/master/plants', icon: SettingsIcon },
   // { id: 'lines', label: 'Lines', path: '/master/lines', icon: SettingsIcon },
@@ -435,6 +436,7 @@ const Sidebar = ({ open, onClose, variant = 'temporary' }) => {
       }}
     >
       <Toolbar>
+        <img src={nslDashboardLogo} alt="icon" style={{ width: 30, height: 30, marginRight: 8 }} />
         <Typography variant="h6" noWrap component="div" sx={{ color: 'white' }}>
           QR Printing App
         </Typography>

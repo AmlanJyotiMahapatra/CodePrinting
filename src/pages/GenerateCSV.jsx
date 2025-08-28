@@ -98,7 +98,7 @@ const GenerateCSV = () => {
     return (
         <Box>
             <Typography variant="h4" gutterBottom fontWeight="bold">
-                CSV Generator
+                Sync to SAP
             </Typography>
 
             <Card sx={{ mb: 3 }}>
