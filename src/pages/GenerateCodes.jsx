@@ -244,18 +244,18 @@ const generateCodes = async () => {
   return (
     <Box>
       <Typography variant="h4" gutterBottom fontWeight="bold">
-        QR Code Generator
+        UID Generator
       </Typography>
 
       {/* Generate Codes Section */}
       <Card sx={{ mb: 3 }}>
         <CardContent>
           <Typography variant="h6" gutterBottom>
-            Generate Unique Codes
+            No of UID's
           </Typography>
           <Box display="flex" gap={2} alignItems="center">
             <TextField
-              label="Quantity"
+              label="no of uid's"
               type="number"
               value={quantity}
               onChange={(e) => setQuantity(e.target.value)}

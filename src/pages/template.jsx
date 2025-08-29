@@ -132,7 +132,7 @@ const Template = () => {
   return (
     <Box>
       <Typography variant="h4" gutterBottom>
-        Master Template
+        Template Configuration
       </Typography>
 
       <Card>

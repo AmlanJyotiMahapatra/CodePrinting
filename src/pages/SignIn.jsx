@@ -27,6 +27,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import useAuth from '../store/auth';
 import useNotification from '../hooks/useNotification';
 import { useEffect } from 'react';
+import NSLlogo from "../components/icons/NSLlogo.png";
 // src/components/SignIn.js
 import { BaseUrl } from '../utils/constants';
 
@@ -134,12 +135,11 @@ const SignIn = () => {
             setSubmitting(false);
         }
     };
-
     return (
         <Box
             sx={{
                 minHeight: '100vh',
-                bgcolor: '#2388cfff',
+                bgcolor: '#ffffffff',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -148,21 +148,22 @@ const SignIn = () => {
         >
             <Card sx={{ width: '100%', maxWidth: 480 }}>
                 <CardContent>
-                    <Typography variant="h5" fontWeight="bold" gutterBottom>
+                    {/* <Typography variant="h5" fontWeight="bold" gutterBottom>
                         Welcome to QR Code Printing System
-                    </Typography>
+                    </Typography> */}
+                    <center>
                     <Typography variant="body2" color="text.secondary" gutterBottom>
-                        Sign in with User Name and password or mobile and OTP.
+                        Sign in with User Name and password.
                     </Typography>
-
+                    </center>
                     <Tabs
                         value={tab}
                         onChange={handleTabChange}
                         sx={{ mt: 2, mb: 2 }}
                         variant="fullWidth"
                     >
-                        <Tab icon={<AccountCircle />} iconPosition="start" label="User" value="email" />
-                        {/* <Tab icon={<PhoneIcon />} iconPosition="start" label="Mobile" value="mobile" /> */}
+                        {/* <Tab icon={<NSLlogo />} label="QR Matrix" value="email" /> */}
+                        <Tab icon={<img src={NSLlogo} alt="NSL Logo" style={{ width: 75, height: 40 }} />}label="QR Matrix"value="email"/>
                     </Tabs>
 
                     {!!error && (
@@ -173,7 +174,7 @@ const SignIn = () => {
 
                     {tab === 'email' ? (
                         <>
-                            <TextField
+                            {/* <TextField
                                 fullWidth
                                 label="User Name"
                                 type="email"
@@ -187,7 +188,36 @@ const SignIn = () => {
                                     ),
                                 }}
                                 sx={{ mb: 2 }}
+                            /> */}
+                            <TextField
+                                fullWidth
+                                label="User Name"
+                                type="email"
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
+                                InputProps={{
+                                    startAdornment: (
+                                    <InputAdornment position="start">
+                                        <AccountCircle />
+                                    </InputAdornment>
+                                    ),
+                                }}
+                                sx={{
+                                    mb: 2,
+                                    '& .MuiOutlinedInput-root': {
+                                    '& fieldset': {
+                                        borderColor: '#c02424ff', // default border color
+                                    },
+                                    '&:hover fieldset': {
+                                        borderColor: '#c02424ff', // border on hover
+                                    },
+                                    '&.Mui-focused fieldset': {
+                                        borderColor: '#c02424ff', // border when focused
+                                    },
+                                    },
+                                }}
                             />
+
                             <TextField
                                 fullWidth
                                 label="Password"
@@ -206,7 +236,20 @@ const SignIn = () => {
                                         </InputAdornment>
                                     ),
                                 }}
-                                sx={{ mb: 2 }}
+                                  sx={{
+                                            mb: 2,
+                                            '& .MuiOutlinedInput-root': {
+                                            '& fieldset': {
+                                                borderColor: '#c02424ff', // default border color
+                                            },
+                                            '&:hover fieldset': {
+                                                borderColor: '#c02424ff', // border on hover
+                                            },
+                                            '&.Mui-focused fieldset': {
+                                                borderColor: '#c02424ff', // border when focused
+                                            },
+                                            },
+                                        }}
                             />
                             <Button
                                 fullWidth
@@ -215,8 +258,19 @@ const SignIn = () => {
                                 startIcon={<LoginIcon />}
                                 onClick={handleEmailLogin}
                                 disabled={submitting || !email || password.length < 4}
+                                sx={{
+                                        backgroundColor: '#c02424ff',
+                                        '&:hover': {
+                                            backgroundColor: '#a01e1eff',
+                                        },
+                                        '&:disabled': {
+                                            backgroundColor: '#c0242480',
+                                        },
+                                    }}
+                                
                             >
                                 {submitting ? 'Signing in...' : 'Sign In'}
+                                
                             </Button>
                         </>
                     ) : (
@@ -280,10 +334,258 @@ const SignIn = () => {
                             )}
                         </>
                     )}
+
+                    
                 </CardContent>
             </Card>
         </Box>
     );
+//     return (
+//     <Box
+//         sx={{
+//             minHeight: '100vh',
+//             bgcolor: '#ffffffff',
+//             display: 'flex',
+//             alignItems: 'center',
+//             justifyContent: 'center',
+//             p: 2,
+//         }}
+//     >
+//         <Card sx={{ 
+//             width: '100%', 
+//             maxWidth: 480,
+//             border: '2px solid #c02424ff', // Add red border to card
+//             borderRadius: '8px', // Optional: add rounded corners
+//             boxShadow: '0 4px 12px rgba(192, 36, 36, 0.15)', // Optional: red-tinted shadow
+//         }}>
+//             <CardContent>
+//                 <center>
+//                 <Typography variant="body2" color="text.secondary" gutterBottom>
+//                     Sign in with User Name and password.
+//                 </Typography>
+//                 </center>
+//                 <Tabs
+//                     value={tab}
+//                     onChange={handleTabChange}
+//                     sx={{ 
+//                         mt: 2, 
+//                         mb: 2,
+//                         '& .MuiTab-root': {
+//                             color: '#c02424ff', // Tab text color
+//                         },
+//                         '& .MuiTabs-indicator': {
+//                             backgroundColor: '#c02424ff', // Tab indicator color
+//                         },
+//                     }}
+//                     variant="fullWidth"
+//                 >
+//                     <Tab 
+//                         icon={<img src={NSLlogo} alt="NSL Logo" style={{ width: 75, height: 40 }} />} 
+//                         label="QR Matrix" 
+//                         value="email"
+//                     />
+//                 </Tabs>
+
+//                 {!!error && (
+//                     <Alert severity="error" sx={{ mb: 2 }}>
+//                         {error}
+//                     </Alert>
+//                 )}
+
+//                 {tab === 'email' ? (
+//                     <>
+//                         <TextField
+//                             fullWidth
+//                             label="User Name"
+//                             type="email"
+//                             value={email}
+//                             onChange={(e) => setEmail(e.target.value)}
+//                             InputProps={{
+//                                 startAdornment: (
+//                                 <InputAdornment position="start">
+//                                     <AccountCircle />
+//                                 </InputAdornment>
+//                                 ),
+//                             }}
+//                             sx={{
+//                                 mb: 2,
+//                                 '& .MuiOutlinedInput-root': {
+//                                 '& fieldset': {
+//                                     borderColor: '#c02424ff',
+//                                 },
+//                                 '&:hover fieldset': {
+//                                     borderColor: '#c02424ff',
+//                                 },
+//                                 '&.Mui-focused fieldset': {
+//                                     borderColor: '#c02424ff',
+//                                 },
+//                                 },
+//                             }}
+//                         />
+
+//                         <TextField
+//                             fullWidth
+//                             label="Password"
+//                             type={showPassword ? 'text' : 'password'}
+//                             value={password}
+//                             onChange={(e) => setPassword(e.target.value)}
+//                             InputProps={{
+//                                 endAdornment: (
+//                                     <InputAdornment position="end">
+//                                         <IconButton
+//                                             onClick={() => setShowPassword((s) => !s)}
+//                                             edge="end"
+//                                         >
+//                                             {showPassword ? <VisibilityOff /> : <Visibility />}
+//                                         </IconButton>
+//                                     </InputAdornment>
+//                                 ),
+//                             }}
+//                             sx={{
+//                                 mb: 2,
+//                                 '& .MuiOutlinedInput-root': {
+//                                 '& fieldset': {
+//                                     borderColor: '#c02424ff',
+//                                 },
+//                                 '&:hover fieldset': {
+//                                     borderColor: '#c02424ff',
+//                                 },
+//                                 '&.Mui-focused fieldset': {
+//                                     borderColor: '#c02424ff',
+//                                 },
+//                                 },
+//                             }}
+//                         />
+//                         <Button
+//                             fullWidth
+//                             variant="contained"
+//                             size="large"
+//                             startIcon={<LoginIcon />}
+//                             onClick={handleEmailLogin}
+//                             disabled={submitting || !email || password.length < 4}
+//                             sx={{
+//                                 backgroundColor: '#c02424ff',
+//                                 '&:hover': {
+//                                     backgroundColor: '#a01e1eff',
+//                                 },
+//                                 '&:disabled': {
+//                                     backgroundColor: '#c0242480',
+//                                 },
+//                             }}
+//                         >
+//                             {submitting ? 'Signing in...' : 'Sign In'}
+//                         </Button>
+//                     </>
+//                 ) : (
+//                     <>
+//                         <TextField
+//                             fullWidth
+//                             label="Mobile Number"
+//                             value={mobile}
+//                             onChange={(e) => {
+//                                 const v = e.target.value.replace(/\D/g, '').slice(0, 10);
+//                                 setMobile(v);
+//                             }}
+//                             inputProps={{ maxLength: 10 }}
+//                             helperText="Enter 10-digit mobile number"
+//                             InputProps={{
+//                                 startAdornment: (
+//                                     <InputAdornment position="start">
+//                                         <PhoneIcon />
+//                                     </InputAdornment>
+//                                 ),
+//                             }}
+//                             sx={{
+//                                 mb: 2,
+//                                 '& .MuiOutlinedInput-root': {
+//                                 '& fieldset': {
+//                                     borderColor: '#c02424ff',
+//                                 },
+//                                 '&:hover fieldset': {
+//                                     borderColor: '#c02424ff',
+//                                 },
+//                                 '&.Mui-focused fieldset': {
+//                                     borderColor: '#c02424ff',
+//                                 },
+//                                 },
+//                             }}
+//                         />
+
+//                         {!otpSent ? (
+//                             <Button
+//                                 fullWidth
+//                                 variant="contained"
+//                                 size="large"
+//                                 startIcon={<SendToMobileIcon />}
+//                                 onClick={handleSendOtp}
+//                                 disabled={submitting || mobile.length !== 10}
+//                                 sx={{
+//                                     backgroundColor: '#c02424ff',
+//                                     '&:hover': {
+//                                         backgroundColor: '#a01e1eff',
+//                                     },
+//                                     '&:disabled': {
+//                                         backgroundColor: '#c0242480',
+//                                     },
+//                                 }}
+//                             >
+//                                 {submitting ? 'Sending OTP...' : 'Send OTP'}
+//                             </Button>
+//                         ) : (
+//                             <>
+//                                 <TextField
+//                                     fullWidth
+//                                     label="Enter OTP"
+//                                     value={otp}
+//                                     onChange={(e) => {
+//                                         const v = e.target.value.replace(/\D/g, '').slice(0, 6);
+//                                         setOtp(v);
+//                                     }}
+//                                     inputProps={{ maxLength: 6 }}
+//                                     helperText="Use 123456 for demo"
+//                                     sx={{
+//                                         mb: 2,
+//                                         '& .MuiOutlinedInput-root': {
+//                                         '& fieldset': {
+//                                             borderColor: '#c02424ff',
+//                                         },
+//                                         '&:hover fieldset': {
+//                                             borderColor: '#c02424ff',
+//                                         },
+//                                         '&.Mui-focused fieldset': {
+//                                             borderColor: '#c02424ff',
+//                                         },
+//                                         },
+//                                     }}
+//                                 />
+//                                 <Button
+//                                     fullWidth
+//                                     variant="contained"
+//                                     size="large"
+//                                     startIcon={<VerifiedIcon />}
+//                                     onClick={handleVerifyOtp}
+//                                     disabled={submitting || otp.length !== 6}
+//                                     sx={{
+//                                         backgroundColor: '#c02424ff',
+//                                         '&:hover': {
+//                                             backgroundColor: '#a01e1eff',
+//                                         },
+//                                         '&:disabled': {
+//                                             backgroundColor: '#c0242480',
+//                                         },
+//                                     }}
+//                                 >
+//                                     {submitting ? 'Verifying...' : 'Verify & Sign In'}
+//                                 </Button>
+//                             </>
+//                         )}
+//                     </>
+//                 )}
+//             </CardContent>
+//         </Card>
+//     </Box>
+// );
+
 };
 
 export default SignIn;

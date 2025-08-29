@@ -143,7 +143,7 @@ const fetchPrinters = async () => {
   return (
     <Box>
       <Typography variant="h4" gutterBottom>
-        Printer Templates
+        Printer Configuration
       </Typography>
 
       {/* Search & Add */}

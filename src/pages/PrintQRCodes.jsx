@@ -397,14 +397,14 @@ const PrintQRCodes = () => {
   return (
     <Box>
       <Typography variant="h4" gutterBottom fontWeight="bold">
-        Print QR Codes
+        Product Details
       </Typography>
 
       <Card>
         <CardContent>
-          <Typography variant="h6" gutterBottom>
+          {/* <Typography variant="h6" gutterBottom>
             Print Configuration
-          </Typography>
+          </Typography> */}
 
           <Container maxWidth="xl">
             <Grid container spacing={2} alignItems="stretch">
@@ -472,7 +472,7 @@ const PrintQRCodes = () => {
                 </Box>
               </Grid>
 
-              <Grid item xs={12} md={6}>
+              {/* <Grid item xs={12} md={6}>
                 <Box sx={{ width: '100%' }}>
                   <TextField
                     fullWidth
@@ -482,7 +482,7 @@ const PrintQRCodes = () => {
                     disabled={printing}
                   />
                 </Box>
-              </Grid>
+              </Grid> */}
 
               <Grid item xs={12} md={6}>
                 <Box sx={{ width: '100%' }}>
@@ -725,13 +725,14 @@ const PrintQRCodes = () => {
             <Table size="small">
               <TableHead>
                 <TableRow>
+                  <TableCell>Print Job Id</TableCell>
                   <TableCell>PO</TableCell>
                   <TableCell>Variety</TableCell>
-                  <TableCell>Batch</TableCell>
                   <TableCell>LOT No</TableCell>
-                  <TableCell>Printed Count</TableCell>
+                  <TableCell>Batch No</TableCell>
+                  <TableCell>Quantity</TableCell>
                   <TableCell>No of Prints Given</TableCell>
-                  <TableCell>Used Count</TableCell>
+                  <TableCell>Printed Count</TableCell>
                   <TableCell>MFG Date</TableCell>
                   <TableCell>Expiry Date</TableCell>
                   <TableCell>Actions</TableCell>
@@ -744,13 +745,14 @@ const PrintQRCodes = () => {
                     .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)   // ✅ pagination
                     .map((job) => (
                       <TableRow key={job.printJobId}>
+                        <TableCell>{job.printJobId}</TableCell>
                         <TableCell>{job.productionOrderNumber}</TableCell>
                         <TableCell>{job.variety}</TableCell>
-                        <TableCell>{job.batchNumber}</TableCell>
                         <TableCell>{job.lotNo}</TableCell>
-                        <TableCell>{job.printedCount}</TableCell>
+                        <TableCell>{job.batchNumber}</TableCell>
                         <TableCell>{job.noOfPrintsGiven}</TableCell>
-                        <TableCell>{job.usedCount}</TableCell>
+                        <TableCell>{job.printedCount}</TableCell>
+                        <TableCell>{job.printedCount}</TableCell>
                         <TableCell>{job.manufactureDate}</TableCell>
                         <TableCell>{job.expiryDate}</TableCell>
                         <TableCell>

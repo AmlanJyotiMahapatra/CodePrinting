@@ -182,7 +182,7 @@ const CSVUpload = () => {
   return (
     <Box>
       <Typography variant="h4" gutterBottom fontWeight="bold">
-        CSV Upload
+          Upload PO Details
       </Typography>
 
       <Card>
