@@ -287,7 +287,6 @@
 // };
 
 // export default Sidebar;
-
 import React, { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
@@ -306,43 +305,27 @@ import {
   Print as PrintIcon,
   Settings as SettingsIcon,
   History as HistoryIcon,
-  Cancel as CancelIcon,
   ExpandLess,
   ExpandMore,
   Folder as MasterIcon,
   Description as TemplateIcon,
   Assessment as ReportIcon,
+  UploadFile as UploadIcon,
 } from '@mui/icons-material';
-import { UploadFile as UploadIcon } from '@mui/icons-material';
 import nslDashboardLogo from "../components/icons/nslDashboardLogo.jpg";
 
 const DRAWER_WIDTH = 240;
 
-// 🔹 Menu definition (easy to extend)
 const MENU_ITEMS = [
   { id: 'dashboard', label: 'Dashboard', path: '/dashboard', icon: DashboardIcon },
   { id: 'print', label: 'Print', path: '/print', icon: PrintIcon },
   { id: 'upload', label: 'Upload PO', path: '/upload', icon: UploadIcon },
   { id: 'printers', label: 'Printer Configuration', path: '/printers', icon: SettingsIcon },
   { id: 'history', label: 'Print History', path: '/history', icon: HistoryIcon },
-  // { id: 'rejected', label: 'Rejected Codes', path: '/rejected', icon: CancelIcon },
   { id: 'template', label: 'Templates', path: '/master/template', icon: TemplateIcon },
   { id: 'generatecodes', label: 'Generate Codes', path: '/generatecodes', icon: TemplateIcon },
   { id: 'generatecsv', label: 'Sync To SAP', path: '/generatecsv', icon: TemplateIcon },
-
-  // { id: 'plants', label: 'Plants', path: '/master/plants', icon: SettingsIcon },
-  // { id: 'lines', label: 'Lines', path: '/master/lines', icon: SettingsIcon },
-
-  // {
-  //   id: 'master',
-  //   label: 'Master',
-  //   icon: MasterIcon,
-  //   children: [
-  //     { id: 'template', label: 'Template', path: '/master/template', icon: TemplateIcon },
-  //     { id: 'plants', label: 'Plants', path: '/master/plants', icon: SettingsIcon },
-  //     { id: 'lines', label: 'Lines', path: '/master/lines', icon: SettingsIcon },
-  //   ],
-  // },
+  // { id: 'rejected', label: 'Rejected Codes', path: '/rejected', icon: CancelIcon },
   {
     id: 'reports',
     label: 'Reports',
@@ -357,8 +340,6 @@ const MENU_ITEMS = [
 const Sidebar = ({ open, onClose, variant = 'temporary' }) => {
   const location = useLocation();
   const navigate = useNavigate();
-
-  // Keep track of which submenus are expanded
   const [openMenus, setOpenMenus] = useState({});
 
   const toggleMenu = (id) => {
@@ -370,56 +351,77 @@ const Sidebar = ({ open, onClose, variant = 'temporary' }) => {
     if (variant === 'temporary') onClose();
   };
 
-  // 🔹 Recursive renderer
   const renderMenuItem = (item, depth = 0) => {
-    const isActive = location.pathname === item.path;
+  // Check if current route matches this item or any child
+  const isActive =
+    location.pathname === item.path ||
+    (item.children && item.children.some((child) => location.pathname === child.path));
 
-    if (item.children) {
-      const isOpen = openMenus[item.id] || false;
-      return (
-        <React.Fragment key={item.id}>
-          <ListItemButton
-            onClick={() => toggleMenu(item.id)}
-            sx={{ color: 'white', pl: 2 + depth }}
-          >
-            <ListItemIcon sx={{ color: 'white' }}>
-              <item.icon />
-            </ListItemIcon>
-            <ListItemText primary={item.label} />
-            {isOpen ? <ExpandLess /> : <ExpandMore />}
-          </ListItemButton>
-          <Collapse in={isOpen} timeout="auto" unmountOnExit>
-            <List component="div" disablePadding>
-              {item.children.map((child) => renderMenuItem(child, depth + 2))}
-            </List>
-          </Collapse>
-        </React.Fragment>
-      );
-    }
-
+  if (item.children) {
+    const isOpen = openMenus[item.id] || isActive; // auto-open if child active
     return (
-      <ListItemButton
-        key={item.id}
-        onClick={() => handleNavigation(item.path)}
-        selected={isActive}
-        sx={{
-          color: 'white',
-          pl: 2 + depth,
-          '&.Mui-selected': {
-            backgroundColor: 'rgba(255, 255, 255, 0.08)',
-            borderRight: '4px solid #1976d2',
-          },
-          '&:hover': { backgroundColor: 'rgba(255, 255, 255, 0.04)' },
-        }}
-      >
-        <ListItemIcon sx={{ color: 'white' }}>
-          <item.icon />
-        </ListItemIcon>
-        <ListItemText primary={item.label} />
-      </ListItemButton>
+      <React.Fragment key={item.id}>
+        <ListItemButton
+          onClick={() => toggleMenu(item.id)}
+          sx={{
+            pl: 2 + depth,
+            mb: 1,
+            borderRadius: 2,
+            fontWeight: isActive ? 700 : 500,
+            color: isActive ? 'black' : 'black', // active in black
+            backgroundColor: isActive ? '#E0E0E0' : 'white', // light gray for active
+            "&:hover": { backgroundColor: "#DA251C", color: "white", "& .MuiListItemIcon-root": { color: "white" } },
+          }}
+        >
+          <ListItemIcon sx={{ color: isActive ? 'black' : 'black' }}>
+            <item.icon />
+          </ListItemIcon>
+          <ListItemText
+            primary={
+              <Typography variant="body1" fontWeight={isActive ? 700 : 500} noWrap>
+                {item.label}
+              </Typography>
+            }
+          />
+          {isOpen ? <ExpandLess /> : <ExpandMore />}
+        </ListItemButton>
+        <Collapse in={isOpen} timeout="auto" unmountOnExit>
+          <List component="div" disablePadding>
+            {item.children.map((child) => renderMenuItem(child, depth + 2))}
+          </List>
+        </Collapse>
+      </React.Fragment>
     );
-  };
+  }
 
+  return (
+    <ListItemButton
+      key={item.id}
+      onClick={() => handleNavigation(item.path)}
+      selected={isActive}
+      sx={{
+        pl: 2 + depth,
+        mb: 1,
+        borderRadius: 2,
+        fontWeight: isActive ? 700 : 500,
+        color: 'black', // active in black
+        backgroundColor: isActive ? '#e0e0e093' : 'white',
+        "&:hover": { backgroundColor: "#DA251C", color: "white", "& .MuiListItemIcon-root": { color: "white" } },
+      }}
+    >
+      <ListItemIcon sx={{ color: 'black' }}>
+        <item.icon />
+      </ListItemIcon>
+      <ListItemText
+        primary={
+          <Typography variant="body1" fontWeight={isActive ? 700 : 500} noWrap>
+            {item.label}
+          </Typography>
+        }
+      />
+    </ListItemButton>
+  );
+};
   return (
     <Drawer
       variant={variant}
@@ -431,14 +433,15 @@ const Sidebar = ({ open, onClose, variant = 'temporary' }) => {
         '& .MuiDrawer-paper': {
           width: DRAWER_WIDTH,
           boxSizing: 'border-box',
-          backgroundColor: '#1e293b',
+          overflowY: 'auto',
+          backgroundColor: 'white',
         },
       }}
     >
       <Toolbar>
         <img src={nslDashboardLogo} alt="icon" style={{ width: 30, height: 30, marginRight: 8 }} />
-        <Typography variant="h6" noWrap component="div" sx={{ color: 'white' }}>
-          QR Printing App
+        <Typography variant="h6" fontFamily= '"Roboto", "Helvetica", "Arial", sans-serif' fontWeight="bold" noWrap component="div" sx={{ color: 'black' }}>
+          QR Matrix
         </Typography>
       </Toolbar>
       <Divider sx={{ borderColor: 'rgba(255, 255, 255, 0.12)' }} />

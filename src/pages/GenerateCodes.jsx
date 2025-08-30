@@ -247,13 +247,12 @@ const generateCodes = async () => {
         UID Generator
       </Typography>
 
-      {/* Generate Codes Section */}
-      <Card sx={{ mb: 3 }}>
+<Card sx={{ mb: 3, display: "flex", alignItems: "center" }}>
         <CardContent>
           <Typography variant="h6" gutterBottom>
-            No of UID's
+            Number of UIDs
           </Typography>
-          <Box display="flex" gap={2} alignItems="center">
+      <Box display="flex" gap={2} alignItems="center">
             <TextField
               label="no of uid's"
               type="number"
@@ -277,20 +276,24 @@ const generateCodes = async () => {
         <Grid item xs={12} sm={6}>
           <Card>
             <CardContent>
-              <Typography variant="h6">Used Codes</Typography>
+              <center>
+              <Typography variant="h6" fontWeight="bold">USED CODES</Typography>
               <Typography variant="h4" color="error">
                 {counts.used}
               </Typography>
+              </center>
             </CardContent>
           </Card>
         </Grid>
         <Grid item xs={12} sm={6}>
           <Card>
             <CardContent>
-              <Typography variant="h6">Unused Codes</Typography>
+              <center>
+              <Typography variant="h6" fontWeight="bold">UNUSED CODES</Typography>
               <Typography variant="h4" color="primary">
                 {counts.unused}
               </Typography>
+              </center>
             </CardContent>
           </Card>
         </Grid>

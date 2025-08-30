@@ -283,7 +283,6 @@ const PrintQRCodes = () => {
     }, 1000); // poll every second
   };
 
-  // ✅ Cleanup when component unmounts
   useEffect(() => {
     return () => {
       if (pollIntervalRef.current) {
